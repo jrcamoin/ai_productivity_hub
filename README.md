@@ -6,7 +6,7 @@ notes, tasks, documents, meeting summaries, search, AI chat, and billing.
 ## Stack
 
 - Next.js App Router + TypeScript
-- PostgreSQL + Prisma
+- Prisma with SQLite for local development and PostgreSQL for production
 - Auth.js with Google OAuth
 - OpenAI Responses API
 - Stripe subscriptions
@@ -14,16 +14,31 @@ notes, tasks, documents, meeting summaries, search, AI chat, and billing.
 
 ## Run locally
 
+Use Node.js 22, the version used by CI. From a fresh checkout, run:
+
 ```bash
-npm install
+npm ci
 cp .env.example .env
+```
+
+Replace the placeholder `AUTH_SECRET` in `.env` with the output of
+`openssl rand -base64 32`. Keep the sample SQLite database URL for local development.
+
+```bash
 npm run db:generate
 npm run db:push
 npm run dev
 ```
 
-SQLite is initialized at `prisma/dev.db`. The dashboard works without provider
-credentials and persists local tasks, notes, meetings, files, and document chunks.
+Open [the local dashboard](http://localhost:3000) after the server starts.
+SQLite is initialized at `prisma/dev.db`. The sample environment enables the
+local demo workspace, so you can try tasks and notes before configuring external
+providers. Features that use Google, OpenAI, or Stripe require their respective
+credentials.
+
+To check the local setup, open [the health endpoint](http://localhost:3000/api/health)
+and confirm that `services.database` is `true`. Provider flags can remain `false`
+when those services are intentionally unconfigured.
 
 ## Implemented workflows
 
@@ -71,9 +86,9 @@ Set the returned `STRIPE_WEBHOOK_SECRET` and your `STRIPE_SECRET_KEY`.
 ### Production storage and database
 
 Local files are stored under `uploads/`; swap the storage implementation for R2
-or S3 before serverless deployment. The local Prisma datasource is SQLite. For
-production, change it to PostgreSQL, migrate the schema, and move embedding
-ranking to `pgvector`.
+or S3 before serverless deployment. For production, use the generated PostgreSQL schema and follow
+[the deployment guide](docs/DEPLOYMENT.md) to apply the database setup, including
+`pgvector`.
 
 ## API routes
 
